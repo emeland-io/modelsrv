@@ -62,6 +62,15 @@ func normalizeReplicationWireMap(rt events.ResourceType, wire map[string]interfa
 	case events.FindingResource:
 		coalesceRefSourcesToOpenAPIField(wire, []string{"TypeRef", "Type", "type"}, "type", "FindingTypeId", "findingTypeId")
 
+	case events.OrgUnitResource:
+		coalesceRefSourcesToOpenAPIField(wire, []string{"Parent", "parent"}, "parent", "OrgUnitId", "orgUnitId")
+
+	case events.IdentityResource:
+		coalesceRefSourcesToOpenAPIField(wire, []string{"OrgUnit", "orgUnit"}, "orgUnit", "OrgUnitId", "orgUnitId")
+
+	case events.GroupResource:
+		coalesceRefSourcesToOpenAPIField(wire, []string{"OrgUnit", "orgUnit"}, "orgUnit", "OrgUnitId", "orgUnitId")
+
 	case events.PermissionResource:
 		coalesceRefSourcesToOpenAPIField(wire, []string{"Spec", "spec"}, "spec", "PermissionSpecId", "permissionSpecId")
 

@@ -2642,6 +2642,10 @@ components:
         description:
           type: string
           description: 'A brief description of the organizational unit''s purpose and characteristics.'
+        parent:
+          type: string
+          description: 'The UUID of the parent organizational unit, if applicable. Optional; omitted for top-level organizational units. It establishes a hierarchy between organizational units.'
+          format: uuid
         annotations:
           type: array
           description: 'A set of key-value pairs for storing additional metadata about the organizational unit.'
@@ -2670,6 +2674,10 @@ components:
           items:
             type: string
             format: uuid
+        orgUnit:
+          type: string
+          description: 'The UUID of the organizational unit this group belongs to. Optional.'
+          format: uuid
         annotations:
           type: array
           description: 'A set of key-value pairs for storing additional metadata about the group.'
@@ -2692,6 +2700,10 @@ components:
         description:
           type: string
           description: 'A brief description of the identity''s purpose and characteristics.'
+        orgUnit:
+          type: string
+          description: 'The UUID of the organizational unit this identity belongs to. Optional.'
+          format: uuid
         annotations:
           type: array
           description: 'A set of key-value pairs for storing additional metadata about the identity.'

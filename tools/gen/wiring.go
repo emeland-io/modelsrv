@@ -820,6 +820,13 @@ var typeWiring = map[string]Wiring{
 		TestSetup: `ou := iam.NewOrgUnit(testIDs["OrgUnit"])
 			ou.SetDisplayName("Test OrgUnit")
 			require.NoError(t, m.AddOrgUnit(ou))`,
+		CustomMethods: []string{
+			"GetParent() (OrgUnit, error)",
+			"GetParentId() uuid.UUID",
+			"SetParent(*OrgUnitRef)",
+			"SetParentByRef(parent OrgUnit)",
+			"SetParentById(parentId uuid.UUID)",
+		},
 		ParentLink: &ParentLinkSpec{
 			FieldName:         "Parent",
 			RefTypeName:       "OrgUnitRef",

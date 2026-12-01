@@ -21,6 +21,7 @@ func {{.ToDtoFuncName}}(v {{.DomainPkgAlias}}.{{.DomainTypeName}}) {{.OapiWireTy
 		Description: &desc,
 		Annotations: AnnotationsToDto(v.GetAnnotations()),
 	}
+{{- template "optionalRefsToDto" .}}
 	return out
 {{- else if .HasHash}}
 	desc := v.GetDescription()
@@ -71,8 +72,28 @@ func {{.ToDtoFuncName}}(v {{.DomainPkgAlias}}.{{.DomainTypeName}}) {{.OapiWireTy
 		out.{{.WireField}} = uuidToOpenAPI(refID)
 	}
 {{- end}}
+{{- template "optionalRefsToDto" .}}
 	return out
 {{- end}}
 }
 
 {{end}}
+{{define "optionalRefsToDto"}}
+{{- range .OptionalRefFields}}
+{{- if .DomainIDGetter}}
+	if refID := v.{{.DomainIDGetter}}(); refID != uuid.Nil {
+		out.{{.WireField}} = uuidPtr(refID)
+	}
+{{- else}}
+	if r := v.{{.GetRefMethod}}(); r != nil {
+		refID := r.{{.RefIDField}}
+		if r.{{.EmbedField}} != nil {
+			refID = r.{{.EmbedField}}.{{.ResourceIDGetter}}()
+		}
+		if refID != uuid.Nil {
+			out.{{.WireField}} = uuidPtr(refID)
+		}
+	}
+{{- end}}
+{{- end}}
+{{- end}}

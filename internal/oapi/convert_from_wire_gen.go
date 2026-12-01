@@ -88,6 +88,14 @@ func OrgUnitFromDto(m model.Model, o *OrgUnit) (iam.OrgUnit, error) {
 	if o.Description != nil {
 		v.SetDescription(*o.Description)
 	}
+	if o.Parent != nil {
+		refID := uuid.UUID(*o.Parent)
+		var resolved iam.OrgUnit
+		if m != nil {
+			resolved = m.GetOrgUnitById(refID)
+		}
+		v.SetParent(&iam.OrgUnitRef{OrgUnitId: refID, OrgUnit: resolved})
+	}
 	MergeAnnotationsFromDto(v.GetAnnotations(), o.Annotations)
 	return v, nil
 }
@@ -102,6 +110,14 @@ func IdentityFromDto(m model.Model, o *Identity) (iam.Identity, error) {
 	v.SetDisplayName(o.DisplayName)
 	if o.Description != nil {
 		v.SetDescription(*o.Description)
+	}
+	if o.OrgUnit != nil {
+		refID := uuid.UUID(*o.OrgUnit)
+		var resolved iam.OrgUnit
+		if m != nil {
+			resolved = m.GetOrgUnitById(refID)
+		}
+		v.SetOrgUnit(&iam.OrgUnitRef{OrgUnitId: refID, OrgUnit: resolved})
 	}
 	MergeAnnotationsFromDto(v.GetAnnotations(), o.Annotations)
 	return v, nil

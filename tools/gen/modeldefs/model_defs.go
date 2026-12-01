@@ -211,6 +211,8 @@ type OrgUnit struct {
 	DisplayName string `emeland:"name,required"`
 	// A brief description of the organizational unit's purpose and characteristics.
 	Description string `emeland:"description"`
+	// The UUID of the parent organizational unit, if applicable. Optional; omitted for top-level organizational units. It establishes a hierarchy between organizational units.
+	Parent uuid.UUID
 	// A set of key-value pairs for storing additional metadata about the organizational unit.
 	Annotations annotations.Annotations `emeland:"annotations"`
 }
@@ -232,6 +234,8 @@ type Group struct {
 	Description string `emeland:"description"`
 	// The ids of the identities that are members of the group.
 	Members []uuid.UUID
+	// The UUID of the organizational unit this group belongs to. Optional.
+	OrgUnit uuid.UUID
 	// A set of key-value pairs for storing additional metadata about the group.
 	Annotations annotations.Annotations `emeland:"annotations"`
 }
@@ -251,6 +255,8 @@ type Identity struct {
 	DisplayName string `emeland:"name,required"`
 	// A brief description of the identity's purpose and characteristics.
 	Description string `emeland:"description"`
+	// The UUID of the organizational unit this identity belongs to. Optional.
+	OrgUnit uuid.UUID
 	// A set of key-value pairs for storing additional metadata about the identity.
 	Annotations annotations.Annotations `emeland:"annotations"`
 }
