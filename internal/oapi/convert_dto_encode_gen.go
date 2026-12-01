@@ -79,6 +79,9 @@ func OrgUnitToDto(v iam.OrgUnit) OrgUnit {
 		Description: &desc,
 		Annotations: AnnotationsToDto(v.GetAnnotations()),
 	}
+	if refID := v.GetParentId(); refID != uuid.Nil {
+		out.Parent = uuidPtr(refID)
+	}
 	return out
 }
 
@@ -92,6 +95,15 @@ func IdentityToDto(v iam.Identity) Identity {
 		DisplayName: v.GetDisplayName(),
 		Description: &desc,
 		Annotations: AnnotationsToDto(v.GetAnnotations()),
+	}
+	if r := v.GetOrgUnit(); r != nil {
+		refID := r.OrgUnitId
+		if r.OrgUnit != nil {
+			refID = r.OrgUnit.GetOrgUnitId()
+		}
+		if refID != uuid.Nil {
+			out.OrgUnit = uuidPtr(refID)
+		}
 	}
 	return out
 }

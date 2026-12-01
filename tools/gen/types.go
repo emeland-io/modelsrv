@@ -63,17 +63,21 @@ type RefByRefSpec struct {
 }
 
 type TypeSpec struct {
-	Name          string
-	Dir           string // output subdirectory under pkg/model (Go package name)
-	EventType     string
-	IDField       string
-	NameField     string
-	Fields        []Field
-	CustomMethods []string
-	ParentLink    *ParentLinkSpec
-	TypeRefLink   *TypeRefLinkSpec
-	RefByRefs     []RefByRefSpec
-	ExtraImports  []string
+	Name string
+	// WireUUIDFields lists the non-id uuid.UUID fields declared in model_defs.go, i.e. the
+	// optional/required uuid properties present on the wire DTO. The convert generator uses
+	// it to map a domain *Ref field only once its wire counterpart exists.
+	WireUUIDFields map[string]bool
+	Dir            string // output subdirectory under pkg/model (Go package name)
+	EventType      string
+	IDField        string
+	NameField      string
+	Fields         []Field
+	CustomMethods  []string
+	ParentLink     *ParentLinkSpec
+	TypeRefLink    *TypeRefLinkSpec
+	RefByRefs      []RefByRefSpec
+	ExtraImports   []string
 
 	HasHandler          bool   // emit a handlers_<name>_gen.go file in pkg/model
 	NotFoundErr         string // e.g. "ErrApiNotFound" from pkg/model/common

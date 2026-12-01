@@ -30,6 +30,12 @@ type OrgUnit interface {
 	GetAnnotations() annotations.Annotations
 	SetAnnotations(annotations.Annotations)
 
+	GetParent() (OrgUnit, error)
+	GetParentId() uuid.UUID
+	SetParent(*OrgUnitRef)
+	SetParentByRef(parent OrgUnit)
+	SetParentById(parentId uuid.UUID)
+
 	Register(sink events.EventSink)
 }
 

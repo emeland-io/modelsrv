@@ -204,6 +204,13 @@ func buildTypeSpec(name, docText string, st *ast.StructType, markers map[string]
 			continue
 		}
 
+		if goType == "uuid.UUID" {
+			if spec.WireUUIDFields == nil {
+				spec.WireUUIDFields = map[string]bool{}
+			}
+			spec.WireUUIDFields[fieldName] = true
+		}
+
 		f := Field{Name: fieldName, Type: goType}
 		// A field is optional on the wire (pointer in the DTO, nil-safe in convert) unless
 		// it is explicitly required. This matches the DTO generator, which makes every

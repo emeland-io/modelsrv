@@ -67,6 +67,26 @@ type convertGenSpec struct {
 	// TypeRef). The convert generator emits the SetTypeRef(&Ref{...}) call with a nil-safe
 	// model lookup on FromDto and the id read-back on ToDto.
 	RefField *refConvertField
+	// OptionalRefFields are optional single-object references (wire uuid pointer -> domain
+	// *Ref), e.g. OrgUnit.parent or Identity.orgUnit. Only same-package refs whose uuid
+	// field is declared in model_defs.go are included.
+	OptionalRefFields []optionalRefConvertField
+}
+
+// optionalRefConvertField describes an optional reference field: the wire DTO carries a
+// *uuid, the domain a *Ref. FromDto sets the ref (resolving the object when the model has
+// it); ToDto emits the effective id when it is not uuid.Nil.
+type optionalRefConvertField struct {
+	WireField        string // DTO field name (e.g. "Parent")
+	RefGoType        string // qualified ref type (e.g. "iam.OrgUnitRef")
+	RefIDField       string // id field on the ref struct (e.g. "OrgUnitId")
+	EmbedField       string // resolved-object field on the ref struct (e.g. "OrgUnit")
+	EmbedGoType      string // qualified resolved-object type (e.g. "iam.OrgUnit")
+	SetRefMethod     string // domain setter taking the *Ref (e.g. "SetParent")
+	ModelLookup      string // model.Model lookup by id (e.g. "GetOrgUnitById")
+	DomainIDGetter   string // when set, domain getter returning the effective id (e.g. "GetParentId")
+	GetRefMethod     string // otherwise, domain getter returning the *Ref (e.g. "GetOrgUnit")
+	ResourceIDGetter string // id getter on the resolved object (e.g. "GetOrgUnitId")
 }
 
 // scalarField describes a plain scalar field for the convert templates.
@@ -351,7 +371,7 @@ func buildConvertToGenData() convertGenData {
 	base := map[string]string{}
 	for _, spec := range data.Specs {
 		base[spec.DomainPkgImport] = spec.DomainPkgAlias
-		if spec.RefField != nil {
+		if spec.RefField != nil || len(spec.OptionalRefFields) > 0 {
 			// Ref read-back compares the id against uuid.Nil.
 			base["github.com/google/uuid"] = "uuid"
 		}
@@ -418,6 +438,7 @@ func buildConvertSpecs() convertGenData {
 				DomainIDGetter: trl.ResourceIDGetter,
 			}
 		}
+		cgs.OptionalRefFields = buildOptionalRefFields(spec)
 		if spec.Dir == "iam" {
 			cgs.IamStyleDescription = true
 		}
@@ -477,4 +498,51 @@ func formatImportLines(base map[string]string, specs []convertGenSpec) []string 
 		}
 	}
 	return imports
+}
+
+// buildOptionalRefFields derives the optional single-object reference fields of a type:
+// domain fields of a same-package *XRef type whose uuid counterpart is declared in
+// model_defs.go. A ParentLink supplies its explicit names; other fields follow the
+// XRef{X, XId} / GetXId / GetXById convention.
+func buildOptionalRefFields(spec TypeSpec) []optionalRefConvertField {
+	var out []optionalRefConvertField
+	for _, f := range spec.Fields {
+		if !spec.WireUUIDFields[f.Name] || !strings.HasPrefix(f.Type, "*") || !strings.HasSuffix(f.Type, "Ref") {
+			continue
+		}
+		refType := strings.TrimPrefix(f.Type, "*")
+		if strings.Contains(refType, ".") {
+			continue // cross-package refs need hand-written converters
+		}
+		if pl := spec.ParentLink; pl != nil && pl.FieldName == f.Name {
+			out = append(out, optionalRefConvertField{
+				WireField:        f.Name,
+				RefGoType:        spec.DomainPkgAlias + "." + pl.RefTypeName,
+				RefIDField:       pl.RefIDFieldName,
+				EmbedField:       pl.EmbedFieldName,
+				EmbedGoType:      spec.DomainPkgAlias + "." + pl.ResourceTypeName,
+				SetRefMethod:     "Set" + f.Name,
+				ModelLookup:      pl.ModelLookupByID,
+				DomainIDGetter:   "Get" + f.Name + "Id",
+				ResourceIDGetter: pl.ResourceIDGetter,
+			})
+			continue
+		}
+		if f.SkipAccessor {
+			continue // no Get/Set accessor to map through
+		}
+		target := strings.TrimSuffix(refType, "Ref")
+		out = append(out, optionalRefConvertField{
+			WireField:        f.Name,
+			RefGoType:        spec.DomainPkgAlias + "." + refType,
+			RefIDField:       target + "Id",
+			EmbedField:       target,
+			EmbedGoType:      spec.DomainPkgAlias + "." + target,
+			SetRefMethod:     "Set" + f.Name,
+			ModelLookup:      "Get" + target + "ById",
+			GetRefMethod:     "Get" + f.Name,
+			ResourceIDGetter: "Get" + target + "Id",
+		})
+	}
+	return out
 }

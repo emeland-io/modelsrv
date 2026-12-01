@@ -593,6 +593,9 @@ func GroupFromDto(m model.Model, o *Group) (iam.Group, error) {
 		}
 		v.SetMembers(refs)
 	}
+	if o.OrgUnit != nil {
+		v.SetOrgUnit(refOrgUnit(m, uuid.UUID(*o.OrgUnit)))
+	}
 	MergeAnnotationsFromDto(v.GetAnnotations(), o.Annotations)
 	return v, nil
 }
@@ -603,13 +606,17 @@ func GroupToDto(v iam.Group) Group {
 		return Group{}
 	}
 	desc := v.GetDescription()
-	return Group{
+	out := Group{
 		GroupId:     uuidToOpenAPI(v.GetGroupId()),
 		DisplayName: v.GetDisplayName(),
 		Description: &desc,
 		Members:     iamIdentityRefsToOpenAPIUUIDs(v.GetMembers()),
 		Annotations: AnnotationsToDto(v.GetAnnotations()),
 	}
+	if ref := v.GetOrgUnit(); ref != nil {
+		out.OrgUnit = uuidPtr(ref.EffectiveParentOrgUnitID())
+	}
+	return out
 }
 
 // RoleSpecFromDto builds a domain RoleSpec from a wire DTO.

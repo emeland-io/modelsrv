@@ -67,6 +67,16 @@ func {{.FromDtoFuncName}}(m model.Model, o *{{.OapiWireTypeName}}) ({{.DomainPkg
 		v.{{.SetRefMethod}}(&{{.RefGoType}}{{"{"}}{{.RefIDField}}: refID, {{.EmbedField}}: resolved})
 	}
 {{- end}}
+{{- range .OptionalRefFields}}
+	if o.{{.WireField}} != nil {
+		refID := uuid.UUID(*o.{{.WireField}})
+		var resolved {{.EmbedGoType}}
+		if m != nil {
+			resolved = m.{{.ModelLookup}}(refID)
+		}
+		v.{{.SetRefMethod}}(&{{.RefGoType}}{{"{"}}{{.RefIDField}}: refID, {{.EmbedField}}: resolved})
+	}
+{{- end}}
 {{- if .HasAnnotations}}
 	MergeAnnotationsFromDto(v.GetAnnotations(), o.Annotations)
 {{- end}}
