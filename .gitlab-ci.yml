@@ -77,6 +77,7 @@ docker-kaniko-build:
   # inputs, and a missing archive (go-semgrep has returned 404) fails the job
   # before Kaniko starts.
   dependencies: []
+  needs: []
   variables:
     # modelsrv's Dockerfiles live under deploy/container/ but COPY from the repo
     # root (go.mod etc.), so the build context must be the root, not the
@@ -96,3 +97,18 @@ docker-trivy:
 docker-sbom:
   parallel:
     matrix: *image-matrix
+
+# --- start independent jobs right away --------------------------------------
+# Stages run one after another by default. None of these jobs consume anything
+# from an earlier stage, so an empty needs list lets them start immediately.
+# The image builds are the longest jobs, so they no longer wait for the build
+# stage. A failing lint still fails the pipeline, it just no longer saves the
+# image build.
+go-govulncheck:
+  needs: []
+
+go-semgrep:
+  needs: []
+
+go-mod-outdated:
+  needs: []
