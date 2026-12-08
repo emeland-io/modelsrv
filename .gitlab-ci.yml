@@ -35,7 +35,7 @@ docker-hadolint:
 # Codegen drift (generated files must be committed), nilaway, api-docs render.
 modelsrv-codegen:
   stage: build
-  image: golang:1.26
+  image: golang:1.27.4
   variables:
     GOFLAGS: "-mod=readonly"
     # nilaway peaks at about 4.6 GiB on this module even with generated files
