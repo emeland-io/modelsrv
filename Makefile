@@ -5,7 +5,7 @@ $(LOCALBIN):
 	mkdir -p $(LOCALBIN)
 
 # the go version must match the one set in the go.mod file.
-GOVERSION ?= go1.26.1
+GOVERSION ?= go1.27.4
 
 GOLANGCI_LINT = $(LOCALBIN)/golangci-lint
 GOLANGCI_LINT_VERSION ?= v2.11.3
@@ -15,7 +15,9 @@ MOCKGEN_VERSION ?= v0.6.0
 
 NILAWAY = $(LOCALBIN)/nilaway
 # Pinned pseudo-version (go.uber.org/nilaway); bump when adopting newer nilaway fixes.
-NILAWAY_VERSION ?= v0.0.0-20260318203545-ad240b12fb4c
+# v0.0.0-20260318 links golang.org/x/tools v0.36.0, whose SSA builder panics
+# on Go 1.27 (unexpected *ast.KeyValueExpr). This pin uses x/tools v0.50.0.
+NILAWAY_VERSION ?= v0.0.0-20260918162853-acb8859b9031
 NILAWAY_INCLUDE_PKGS ?= go.emeland.io/modelsrv
 # Generated code (about half of the module) is not analysed: it is not edited
 # by hand and skipping it cuts nilaway's peak memory by roughly 1.2 GiB.

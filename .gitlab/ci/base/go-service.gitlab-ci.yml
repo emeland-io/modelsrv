@@ -22,9 +22,9 @@
 include:
   - component: $CI_SERVER_FQDN/to-be-continuous/golang/gitlab-ci-golang@4.17.2
     inputs:
-      image: golang:1.26.11
+      image: golang:1.27.4
       build-mode: application
-  - component: $CI_SERVER_FQDN/to-be-continuous/docker/gitlab-ci-docker@8.5.3
+  - component: $CI_SERVER_FQDN/to-be-continuous/docker/gitlab-ci-docker@9.0.1
     inputs:
       build-tool: kaniko
 
