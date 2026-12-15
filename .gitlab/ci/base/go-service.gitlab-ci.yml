@@ -30,8 +30,9 @@ include:
 
 # All jobs run on the group runner tagged "emeland" (runner #867, which only
 # takes tagged jobs). Do not use the shared instance runners.
-default:
-  tags: [emeland]
+# currently use shared instance runner, which does not have tag.
+#default:
+#  tags: [emeland]
 
 # Release images are not published from GitLab. GitLab push-mirrors main and
 # tags to GitHub, where the repo's workflows build v* tags and push them to
