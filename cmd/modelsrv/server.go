@@ -16,6 +16,7 @@ import (
 	"go.emeland.io/modelsrv/pkg/authz"
 	"go.emeland.io/modelsrv/pkg/backend"
 	"go.emeland.io/modelsrv/pkg/c4injector"
+	"go.emeland.io/modelsrv/pkg/csvexport"
 	"go.emeland.io/modelsrv/pkg/endpoint"
 	"go.emeland.io/modelsrv/pkg/endpointprobe"
 	"go.emeland.io/modelsrv/pkg/eventfilter"
@@ -224,6 +225,16 @@ func runServer(cmd *cobra.Command, _ []string) error {
 		}
 		logger.Infof("C4 PlantUML: http://%s/documents/c4/{context,container,deployment}.puml", serviceAddr)
 	}
+	var exportAuthz *authz.Evaluator
+	if trustAuthHeaders {
+		exportAuthz = authz.NewEvaluator(webOpts.AuthzConfig)
+	}
+	webOpts.ExtraHandlers = append(webOpts.ExtraHandlers, endpoint.ExtraHandler{
+		Path:    csvexport.Path,
+		Handler: csvexport.NewHandler(b.GetModel(), csvexport.HandlerOptions{Authz: exportAuthz}),
+		Methods: []string{"GET", "HEAD"},
+	})
+	logger.Infof("Model CSV: http://%s%s", serviceAddr, csvexport.Path)
 	if err := endpoint.StartWebListener(b.GetModel(), b.GetEventManager(), serviceAddr, webOpts); err != nil {
 		return fmt.Errorf("starting web listener: %w", err)
 	}

@@ -8,7 +8,7 @@ $(LOCALBIN):
 GOVERSION ?= go1.27.5
 
 GOLANGCI_LINT = $(LOCALBIN)/golangci-lint
-GOLANGCI_LINT_VERSION ?= v2.11.3
+GOLANGCI_LINT_VERSION ?= v2.15.0
 
 MOCKGEN = $(LOCALBIN)/mockgen
 MOCKGEN_VERSION ?= v0.6.0
@@ -77,6 +77,27 @@ vet: ## Run go vet against code.
 .PHONY: lint
 lint: golangci-lint nilaway ## Run golangci-lint and nilaway
 	$(GOLANGCI_LINT) run
+
+# Same gates as CI: generated files committed, go fmt clean, vet, golangci-lint,
+# nilaway, api-docs render, and unit tests. The diff snapshot ignores edits that
+# were already in the tree, and fails only when these commands change it.
+.PHONY: precommit
+precommit: ## Run the CI checks that gate a change.
+	@set -euo pipefail; \
+	before=$$(mktemp); after=$$(mktemp); \
+	trap 'rm -f "$$before" "$$after"' EXIT; \
+	{ git diff; git diff --cached; git status --porcelain; } > "$$before"; \
+	$(MAKE) gen generate fmt; \
+	{ git diff; git diff --cached; git status --porcelain; } > "$$after"; \
+	if ! cmp -s "$$before" "$$after"; then \
+		echo "Generated or formatted files are out of date. Run 'make gen generate fmt' and commit the result." >&2; \
+		git diff --stat; \
+		exit 1; \
+	fi
+	$(MAKE) vet
+	GOMEMLIMIT=2500MiB $(MAKE) lint
+	$(MAKE) api-docs API_DOCS_VERSION=ci
+	go test $$(go list ./... | grep -v /e2e) -coverprofile cover.out
 
 .PHONY: lint-fix
 lint-fix: golangci-lint ## Run golangci-lint linter and perform fixes
