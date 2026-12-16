@@ -16,5 +16,5 @@ include:
 
 # All jobs run on the group runner tagged "emeland" (runner #867, which only
 # takes tagged jobs). Do not use the shared instance runners.
-default:
-  tags: [emeland]
+# default:
+#   tags: [emeland]
