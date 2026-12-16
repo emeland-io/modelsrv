@@ -26,10 +26,16 @@ func nodeSummaryToView(m model.Model, baseURL string, n node.Node) NodeSummaryVi
 		return NodeSummaryView{}
 	}
 	id := n.GetNodeId()
+	subs := n.GetSubscriptions()
+	if subs == nil {
+		subs = []string{}
+	}
 	out := NodeSummaryView{
-		NodeId:      uuidToOpenAPI(id),
-		DisplayName: n.GetDisplayName(),
-		Reference:   fmt.Sprintf("%s/landscape/nodes/%s", baseURL, id.String()),
+		NodeId:        uuidToOpenAPI(id),
+		DisplayName:   n.GetDisplayName(),
+		Reference:     fmt.Sprintf("%s/landscape/nodes/%s", baseURL, id.String()),
+		Url:           n.GetUrl(),
+		Subscriptions: subs,
 	}
 	if desc := n.GetDescription(); desc != "" {
 		out.Description = &desc

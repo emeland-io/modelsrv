@@ -2530,6 +2530,14 @@ components:
           description: A URI reference to this node.
         nodeType:
           $ref: '#/components/schemas/NodeTypeView'
+        url:
+          type: string
+          description: The base API URL at which this node is reachable (subscription edge key).
+        subscriptions:
+          type: array
+          description: Peer node base API URLs this node pushes events to.
+          items:
+            type: string
         annotations:
           type: array
           description: A set of key-value pairs for storing additional metadata about the node.
@@ -2540,6 +2548,8 @@ components:
         - displayName
         - reference
         - nodeType
+        - url
+        - subscriptions
     NodeView:
       type: object
       description: An enriched node for read API detail responses with resolved node type reference.
@@ -2559,6 +2569,14 @@ components:
           description: A URI reference to this node.
         nodeType:
           $ref: '#/components/schemas/NodeTypeView'
+        url:
+          type: string
+          description: The base API URL at which this node is reachable (subscription edge key).
+        subscriptions:
+          type: array
+          description: Peer node base API URLs this node pushes events to.
+          items:
+            type: string
         annotations:
           type: array
           description: A set of key-value pairs for storing additional metadata about the node.
@@ -2569,6 +2587,8 @@ components:
         - displayName
         - reference
         - nodeType
+        - url
+        - subscriptions
     NodeType:
       type: object
       description: 'Represents a type of node in the EmELand model. A node type defines the characteristics and capabilities of nodes that belong to this type.'
